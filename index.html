@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GOOD GAME 2 — Ultimate Retro Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0714;
+      --panel: #1a1030;
+      --panel-2: #241542;
+      --violet: #8b5cf6;
+      --violet-soft: #c4b5fd;
+      --violet-deep: #5b21b6;
+      --amber: #ffca6b;
+      --pink: #ff6fae;
+      --cream: #f3ecff;
+      --neon-gold: #ffe600;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'VT323', monospace;
+      color: var(--cream);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 1. ЭКРАН ЗАГРУЗКИ */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #05030c;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-family: 'Press Start 2P', monospace;
+      transition: opacity 0.5s ease;
+    }
+    .loader-title { color: var(--amber); font-size: 16px; text-shadow: 0 0 10px var(--amber); }
+    .progress-bar-wrap {
+      width: 280px;
+      height: 24px;
+      background: #110920;
+      border: 3px solid var(--violet);
+      padding: 2px;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+    }
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--amber));
+      transition: width 0.1s ease;
+    }
+    .loader-text { font-size: 10px; color: var(--violet-soft); }
+
+    /* 2. CRT ЭФФЕКТ */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 800;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 4px, 6px 100%;
+    }
+    .crt-overlay::after {
+      content: " ";
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 16, 16, 0.1);
+      opacity: 0;
+      pointer-events: none;
+      animation: flicker 0.15s infinite;
+    }
+    @keyframes flicker {
+      0% { opacity: 0.15; }
+      50% { opacity: 0.05; }
+      100% { opacity: 0.12; }
+    }
+
+    /* 3. МИГАЮЩИЕ ЛАМПОЧКИ */
+    .casino-bulbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 700;
+      border: 8px solid transparent;
+      box-shadow: inset 0 0 20px rgba(255, 202, 107, 0.2);
+    }
+    .bulb {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      animation: bulbBlink 0.8s infinite alternate;
+    }
+    @keyframes bulbBlink {
+      0% { opacity: 0.2; background: #553300; box-shadow: none; }
+      100% { opacity: 1; background: var(--neon-gold); box-shadow: 0 0 12px var(--neon-gold); }
+    }
+
+    /* 4. ПАРАЛЛАКС ФОН */
+    .parallax-bg {
+      position: fixed;
+      inset: -40px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.3) 0%, transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(255, 111, 174, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 50%, rgba(255, 230, 0, 0.1) 0%, transparent 40%);
+      z-index: -2;
+      transition: transform 0.1s ease-out;
+    }
+
+    #sparklesCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 850;
+    }
+
+    .pixel-box {
+      background: var(--panel);
+      box-shadow: 
+        -4px 0 0 0 #000,
+         4px 0 0 0 #000,
+         0 -4px 0 0 #000,
+         0  4px 0 0 #000,
+        -4px -4px 0 0 var(--violet-deep),
+         4px -4px 0 0 var(--violet-deep),
+        -4px  4px 0 0 var(--violet-deep),
+         4px  4px 0 0 var(--violet-deep);
+      position: relative;
+    }
+
+    button, .btn-action, .cabinet, a.btn-download {
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.2s ease;
+      user-select: none;
+    }
+    button:hover, .btn-action:hover, a.btn-download:hover {
+      filter: brightness(1.25) drop-shadow(0 0 8px var(--amber));
+      transform: translateY(-2px);
+    }
+    button:active, .btn-action:active, a.btn-download:active {
+      transform: translateY(3px) scale(0.97) !important;
+      filter: brightness(0.9);
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0; left: 0;
+      width: 30px; height: 30px;
+      background: radial-gradient(circle, rgba(255, 230, 0, 0.8) 0%, rgba(139, 92, 246, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    @keyframes floatWrap {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(0.4deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      animation: floatWrap 6s ease-in-out infinite;
+    }
+
+    .side-col .cabinet:nth-child(1) { animation: floatCard 4.2s ease-in-out infinite; }
+    .side-col .cabinet:nth-child(2) { animation: floatCard 4.8s ease-in-out infinite 0.6s; }
+    .side-col .cabinet:nth-child(3) { animation: floatCard 4.4s ease-in-out infinite 0.3s; }
+    .poster { animation: floatCard 5.2s ease-in-out infinite 0.3s; }
+    .anime-girl-container { animation: floatCard 4s ease-in-out infinite 0.8s; }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0 20px;
+    }
+
+    .logo-wrapper {
+      position: relative;
+      padding: 10px 20px;
+    }
+    .logo-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(ellipse, rgba(139, 92, 246, 0.6) 0%, rgba(255, 111, 174, 0.3) 40%, transparent 70%);
+      filter: blur(20px);
+      z-index: -1;
+      animation: smokePulse 4s ease-in-out infinite alternate;
+    }
+    @keyframes smokePulse {
+      0% { transform: scale(0.9) rotate(-2deg); opacity: 0.6; }
+      100% { transform: scale(1.15) rotate(2deg); opacity: 0.9; }
+    }
+
+    .studio-tag {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--amber);
+      padding: 8px 16px;
+    }
+
+    .logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(24px, 5vw, 48px);
+      letter-spacing: 4px;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .logo span {
+      display: inline-block;
+      color: var(--violet-soft);
+      text-shadow: 0 0 10px rgba(139, 92, 246, 0.8), 0 0 26px rgba(139, 92, 246, 0.5);
+      animation: letterWave 2.6s ease-in-out infinite;
+    }
+    .logo span.space { width: 0.5em; }
+
+    @keyframes letterWave {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .version-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      background: var(--pink);
+      color: #000;
+      padding: 4px 10px;
+      margin-top: 4px;
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    .music-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      background: var(--violet);
+      color: #fff;
+      border: 2px solid #000;
+      padding: 6px 12px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 220px 1.2fr 220px minmax(180px, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 1400px) {
+      .hero { grid-template-columns: 220px 1fr 220px; }
+      .ascii-col { display: none; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    .ascii-col {
+      font-family: monospace;
+      font-size: 6px;
+      line-height: 6px;
+      white-space: pre;
+      color: var(--pink);
+      text-shadow: 0 0 4px rgba(255, 111, 174, 0.4);
+      user-select: none;
+      overflow: hidden;
+      opacity: 0.8;
+    }
+    .ascii-col.right {
+      color: var(--violet-soft);
+      text-shadow: 0 0 4px rgba(196, 181, 253, 0.4);
+    }
+
+    .cabinet {
+      width: 100%;
+      max-width: 240px;
+      background: var(--panel-2);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cabinet-top {
+      width: 100%;
+      height: 30px;
+      background: var(--violet-deep);
+      border-bottom: 4px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--amber);
+    }
+    .cabinet .screen {
+      width: 100%;
+      height: 120px;
+      background: #000;
+      margin: 12px 0;
+      border: 4px solid var(--violet);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: inset 0 0 10px rgba(139, 92, 246, 0.5);
+      overflow: hidden;
+    }
+    .cabinet .reel { font-size: 28px; transition: transform 0.1s ease; }
+
+    .cabinet-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #110920;
+      padding: 10px 4px;
+      border-top: 4px solid #000;
+    }
+    .pixel-btn {
+      width: 16px; height: 16px;
+      background: var(--pink);
+      box-shadow: inset -2px -2px 0 #000;
+    }
+    .pixel-btn.yellow { background: var(--amber); }
+
+    .cabinet .label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      text-align: center;
+      color: var(--cream);
+      margin-top: 8px;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .side-widget {
+      padding: 12px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+    }
+
+    .poster {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+    .poster .title-big {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(20px, 3.5vw, 36px);
+      color: var(--violet-soft);
+      text-shadow: 0 0 14px rgba(139, 92, 246, 0.85);
+    }
+    .poster .sub {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--amber);
+      background: rgba(10, 7, 20, 0.7);
+      padding: 6px 12px;
+    }
+
+    .download-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn-download {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: #180f2e;
+      background: linear-gradient(180deg, var(--amber), #e8a83e);
+      border: none;
+      padding: 18px 36px;
+      text-decoration: none;
+      letter-spacing: 1px;
+      display: inline-block;
+    }
+    .dl-counter {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--violet-soft);
+      background: #110920;
+      padding: 6px 14px;
+      border: 2px solid var(--violet-deep);
+    }
+    .dl-counter span { color: var(--amber); }
+
+    .changelog-box {
+      margin-top: 20px;
+      padding: 16px;
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+    }
+    .changelog-box h3 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--amber);
+      margin-top: 0;
+    }
+    .changelog-box ul { margin: 8px 0 0; padding-left: 20px; }
+    .changelog-box li { margin-bottom: 6px; }
+
+    .wheel-container {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 16px;
+    }
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid var(--amber);
+      box-shadow: 0 0 15px var(--amber);
+      transition: transform 4s cubic-bezier(0.15, 0.99, 0.15, 0.99);
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 20px solid var(--pink);
+      z-index: 10;
+    }
+
+    .dice-box {
+      font-size: 64px;
+      text-align: center;
+      margin: 15px 0;
+      min-height: 80px;
+    }
+
+    #flappyCanvas {
+      background: #70c5ce;
+      border: 4px solid #000;
+      display: block;
+      margin: 10px auto;
+    }
+
+    .anime-girl-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .speech-bubble {
+      position: absolute;
+      top: -48px;
+      background: var(--cream);
+      color: #000;
+      padding: 6px 10px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      border: 2px solid #000;
+      white-space: nowrap;
+      display: none;
+      z-index: 10;
+      box-shadow: 2px 2px 0 var(--pink);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: var(--cream) transparent;
+      display: block; width: 0;
+    }
+    .anime-girl {
+      width: 120px; height: 160px;
+      filter: drop-shadow(0 0 10px rgba(255, 111, 174, 0.4));
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--violet-soft);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      max-width: 600px;
+      width: 100%;
+      padding: 24px;
+      position: relative;
+      text-align: center;
+    }
+    .modal h2 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--violet-soft);
+      margin-top: 0;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 28px; height: 28px;
+      background: var(--pink);
+      border: none;
+      color: #180f2e;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+    }
+
+    .btn-game-act {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #180f2e;
+      background: var(--amber);
+      border: none;
+      padding: 10px 20px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="loader-title">LOADING GOOD GAME 2...</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="loaderFill"></div>
+    </div>
+    <div class="loader-text" id="loaderText">Инициализация пикселей...</div>
+  </div>
+
+  <div class="crt-overlay"></div>
+  <div class="casino-bulbs" id="casinoBulbs"></div>
+  <div class="parallax-bg" id="parallaxBg"></div>
+  <canvas id="sparklesCanvas"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="studio-tag pixel-box">PGT STUDIO</div>
+      <div class="logo-wrapper">
+        <div class="logo" id="logoText"></div>
+      </div>
+      <div class="version-badge">ВЕРСИЯ 2.7</div>
+      <button class="music-btn pixel-box" id="musicToggleBtn">🔊 МУЗЫКА: ВЫКЛ</button>
+    </header>
+
+    <section class="hero">
+      <div class="ascii-col">
+               \,_      __,----.
+            ,_,-/_   _,' _,'-"""""-.
+           ( : : ,),' _,'_,--"""""---.__
+          _,\ ::',',-'  '_,---""""""---.\                ____
+        ,': :\:"'        ' _,''" ___,---.__         _____,-'. . \ 
+        J : : /          ,'__,--'     _____  \     _,--::::::: . . . `.
+        L: : /           ,'___,----' ___ `--.    ,::::::::'    . . . . J
+        J :-'   .        --'          --.`. ) \  _,:::::'       . . . . . .L 
+        ,' :    : .  ___----.__ --.___ `.`.\  ' ,::::'        . . . . . . .J
+       / : :  : :  ,--::,,   ,`.--.`.`-.`.)     _,::'         . ..::::. . . . L
+       L : ':.::    L::'    ``:/   `. `.\  `.\ _,:::'        . ..:::'. . . . . / 
+      J  .:.':::    F::      J `.   `. \\   \\ ,::::'       . ..::' . .__,-' ..:J 
+      L,::::::::.   J::      F  ,""\  \ LL   \L,-:::'      . . .::' ....:'...  ..::L
+   ,-,.''''''''':.  L:    J  J ):.`. `JF    '__,-::::.    . . . .....:;:-'.'    ..::/
+  / . ;;;;;;;''''::.);    \ J/CD:\,F  L:-.-:::::'. . . .  ..:;;;:--'.:''    . ..::/
+  L:. _     '''\' (:'          L:;:JP    .::\:::::. . . .:;;:-'    ,::''      . ..::/
+  |:.' _,        `._`----.______  ______   .':L:::::::;;:-'        /:'         . ..::'
+      </div>
+
+      <div class="side-col">
+        <div class="cabinet pixel-box" id="openFlappy">
+          <div class="cabinet-top">FLAPPY BIRD</div>
+          <div class="screen">
+            <span class="reel">🐤</span><span class="reel">🌵</span><span class="reel">🐤</span>
+          </div>
+          <div class="cabinet-controls">
+            <div class="pixel-btn yellow"></div>
+            <div class="pixel-btn"></div>
+          </div>
+          <div class="label">ИГРАТЬ В BIRD</div>
+        </div>
+
+        <div class="cabinet pixel-box" id="openWheel">
+          <div class="cabinet-top">WHEEL OF FORTUNE</div>
+          <div class="screen">
+            <span class="reel">🎡</span><span class="reel">💎</span><span class="reel">🎁</span>
+          </div>
+          <div class="cabinet-controls">
+            <div class="pixel-btn yellow"></div>
+            <div class="pixel-btn"></div>
+          </div>
+          <div class="label">КРУТИТЬ КОЛЕСО</div>
+        </div>
+
+        <div class="cabinet pixel-box" id="openDice">
+          <div class="cabinet-top">DICE ROLL</div>
+          <div class="screen">
+            <span class="reel">🎲</span><span class="reel">🎰</span><span class="reel">🎲</span>
+          </div>
+          <div class="cabinet-controls">
+            <div class="pixel-btn"></div>
+            <div class="pixel-btn yellow"></div>
+          </div>
+          <div class="label">БРОСИТЬ КУБИКИ</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="poster pixel-box">
+          <div class="title-big">GOOD<br>GAME 2</div>
+          <div class="sub pixel-box">ULTIMATE RETRO EDITION</div>
+        </div>
+
+        <div class="download-area">
+          <a class="btn-download pixel-box" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1" id="downloadBtn" target="_blank">СКАЧАТЬ ИГРУ</a>
+          <div class="dl-counter" id="dlCounter">СКАЧИВАНИЙ: <span id="dlCount">14,280</span></div>
+        </div>
+
+        <div class="changelog-box pixel-box">
+          <h3>ИСТОРИЯ ОБНОВЛЕНИЙ (v2.7)</h3>
+          <ul>
+            <li>✨ **GOOD GAME 2**: Долгожданное продолжение легендарной игры! Еще больше кликов, веселья и ретро-азарта.</li>
+            <li>💖 **Новые тяночки**: Встречайте очаровательных аниме-героинь с уникальными пиксельными спрайтами, фразами и секретными диалогами.</li>
+            <li>🌆 **Уникальные локации**: Добавлены глубокие неоновые миры, атмосферные казино и секретные зоны для исследования.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div class="anime-girl-container">
+          <div class="speech-bubble" id="speechBubble">Привет, милашка! ♡</div>
+          <svg class="anime-girl" id="animeGirl" viewBox="0 0 100 140" shape-rendering="crispEdges">
+            <rect x="18" y="10" width="64" height="95" fill="#ff6fae"/>
+            <rect x="12" y="30" width="76" height="80" fill="#e52521"/>
+            <rect x="30" y="20" width="40" height="30" fill="#ffd8c0"/>
+            <rect x="42" y="50" width="16" height="10" fill="#ffd8c0"/>
+            <rect x="22" y="58" width="56" height="26" fill="#ffd8c0"/>
+            <rect x="32" y="80" width="36" height="22" fill="#ffd8c0"/>
+            <rect x="30" y="102" width="18" height="38" fill="#ffd8c0"/>
+            <rect x="52" y="102" width="18" height="38" fill="#ffd8c0"/>
+            <rect x="30" y="112" width="18" height="28" fill="#150c28"/>
+            <rect x="52" y="112" width="18" height="28" fill="#150c28"/>
+            <rect x="22" y="66" width="56" height="16" fill="#150c28"/>
+            <rect x="28" y="82" width="44" height="20" fill="#150c28"/>
+            <rect x="34" y="30" width="10" height="12" fill="#8b5cf6"/>
+            <rect x="36" y="32" width="4" height="5" fill="#fff"/>
+            <rect x="56" y="30" width="10" height="12" fill="#8b5cf6"/>
+            <rect x="58" y="32" width="4" height="5" fill="#fff"/>
+            <rect x="46" y="42" width="8" height="4" fill="#e52521"/>
+          </svg>
+        </div>
+
+        <div class="side-widget pixel-box">
+          <div style="font-size:20px; margin-bottom:4px;">🎰 PGT CASINO</div>
+          <div style="font-size:12px; color:var(--amber);">Испробуй удачу!</div>
+        </div>
+      </div>
+
+      <div class="ascii-col right">
+                                    _____
+                               .-~~     ~~~~--......___
+                              >  |-.                   ~~--._
+                              |  |  ~T-....______      ______ `.
+                              |  |   |        .    ~~~~~      ~~~
+                              |  |   `.      /    -~~-.
+                              |  |  . |    .'    '             /`.
+                              :  |  | |    |    '             ,' ,.`.
+                              \  |  | /    | ,''             / ,' \  ~-.
+      </div>
+    </section>
+
+    <footer>
+      РАЗРАБОТЧИК: PGT STUDIO | V2.7
+      <span style="display:block; margin-top:6px; font-size:14px; opacity:0.7;">© 2026 GOOD GAME 2</span>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="flappyModal">
+    <div class="modal pixel-box">
+      <button class="modal-close pixel-box" data-close>X</button>
+      <h2>FLAPPY BIRD</h2>
+      <canvas id="flappyCanvas" width="320" height="380"></canvas>
+      <div style="font-family:'Press Start 2P'; font-size:9px; color:var(--amber);">ЖМИ ПРОБЕЛ ИЛИ КЛИКАЙ МЫШЬЮ!</div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="wheelModal">
+    <div class="modal pixel-box">
+      <button class="modal-close pixel-box" data-close>X</button>
+      <h2>КОЛЕСО ФОРТУНЫ</h2>
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="240" height="240"></canvas>
+      </div>
+      <button class="btn-game-act pixel-box" id="spinWheelBtn">ВРАЩАТЬ!</button>
+      <div id="wheelResult" style="margin-top:10px; font-family:'Press Start 2P'; font-size:10px; color:var(--amber); min-height: 15px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="diceModal">
+    <div class="modal pixel-box">
+      <button class="modal-close pixel-box" data-close>X</button>
+      <h2>БРОСОК КОСТЕЙ</h2>
+      <div class="dice-box" id="diceBox">🎲</div>
+      <button class="btn-game-act pixel-box" id="rollDiceBtn">БРОСИТЬ КУБИКИ</button>
+      <div id="diceResult" style="margin-top:10px; font-family:'Press Start 2P'; font-size:10px; color:var(--amber); min-height: 15px;"></div>
+    </div>
+  </div>
+<script>
+    /* 1. ПРЕЛОАДЕР И МУЗЫКА */
+    const preloader = document.getElementById('preloader');
+    const loaderFill = document.getElementById('loaderFill');
+    const loaderText = document.getElementById('loaderText');
+
+    const loadSteps = [
+      { p: 20, text: "Инициализация пикселей..." },
+      { p: 45, text: "Загрузка аниме-тянок..." },
+      { p: 75, text: "Настройка ретро-казино..." },
+      { p: 100, text: "ГОТОВО!" }
+    ];
+
+    let currentStep = 0;
+    const loadInterval = setInterval(() => {
+      if (currentStep < loadSteps.length) {
+        loaderFill.style.width = loadSteps[currentStep].p + '%';
+        loaderText.textContent = loadSteps[currentStep].text;
+        currentStep++;
+      } else {
+        clearInterval(loadInterval);
+        preloader.style.opacity = '0';
+        setTimeout(() => preloader.style.display = 'none', 500);
+      }
+    }, 120);
+
+    /* 2. ЛОГОТИП С БУКВАМИ */
+    const logoTextEl = document.getElementById('logoText');
+    const logoString = "GOOD GAME 2";
+    logoString.split('').forEach((char, idx) => {
+      const span = document.createElement('span');
+      span.textContent = char === ' ' ? '\u00A0' : char;
+      if (char === ' ') span.classList.add('space');
+      span.style.animationDelay = (idx * 0.15) + 's';
+      logoTextEl.appendChild(span);
+    });
+
+    /* 3. КАСИНА ЛАМПОЧКИ */
+    const casinoBulbs = document.getElementById('casinoBulbs');
+    const bulbCount = 44;
+    for (let i = 0; i < bulbCount; i++) {
+      const bulb = document.createElement('div');
+      bulb.classList.add('bulb');
+      bulb.style.animationDelay = (Math.random() * 0.8) + 's';
+      
+      if (i < 12) {
+        bulb.style.top = '4px';
+        bulb.style.left = (i * (100 / 12)) + '%';
+      } else if (i < 24) {
+        bulb.style.bottom = '4px';
+        bulb.style.left = ((i - 12) * (100 / 12)) + '%';
+      } else if (i < 34) {
+        bulb.style.left = '4px';
+        bulb.style.top = ((i - 24) * (100 / 10)) + '%';
+      } else {
+        bulb.style.right = '4px';
+        bulb.style.top = ((i - 34) * (100 / 10)) + '%';
+      }
+      casinoBulbs.appendChild(bulb);
+    }
+
+    /* 4. ПАРАЛЛАКС И КУРСОР */
+    const parallaxBg = document.getElementById('parallaxBg');
+    const cursorGlow = document.getElementById('cursorGlow');
+    let mouseX = 0, mouseY = 0;
+    let bgX = 0, bgY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorGlow.style.opacity = '1';
+      cursorGlow.style.left = mouseX + 'px';
+      cursorGlow.style.top = mouseY + 'px';
+    });
+
+    function updateParallax() {
+      const dx = (mouseX - window.innerWidth / 2) / 40;
+      const dy = (mouseY - window.innerHeight / 2) / 40;
+      bgX += (dx - bgX) * 0.1;
+      bgY += (dy - bgY) * 0.1;
+      parallaxBg.style.transform = `translate(${bgX}px, ${bgY}px)`;
+      requestAnimationFrame(updateParallax);
+    }
+    requestAnimationFrame(updateParallax);
+
+    /* 5. ИСКРЫ КАНВАС */
+    const sparklesCanvas = document.getElementById('sparklesCanvas');
+    const sCtx = sparklesCanvas.getContext('2d');
+    let sparks = [];
+
+    function resizeSparkles() {
+      sparklesCanvas.width = window.innerWidth;
+      sparklesCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSparkles);
+    resizeSparkles();
+
+    for (let i = 0; i < 35; i++) {
+      sparks.push({
+        x: Math.random() * sparklesCanvas.width,
+        y: Math.random() * sparklesCanvas.height,
+        size: Math.random() * 2 + 1,
+        speedY: (Math.random() * 0.5 + 0.2) * -1,
+        alpha: Math.random()
+      });
+    }
+
+    function drawSparkles() {
+      sCtx.clearRect(0, 0, sparklesCanvas.width, sparklesCanvas.height);
+      sparks.forEach(s => {
+        s.y += s.speedY;
+        if (s.y < 0) s.y = sparklesCanvas.height;
+        s.alpha += (Math.random() - 0.5) * 0.1;
+        if (s.alpha < 0.1) s.alpha = 0.1;
+        if (s.alpha > 1) s.alpha = 1;
+
+        sCtx.fillStyle = `rgba(255, 230, 0, ${s.alpha})`;
+        sCtx.fillRect(s.x, s.y, s.size, s.size);
+      });
+      requestAnimationFrame(drawSparkles);
+    }
+    requestAnimationFrame(drawSparkles);
+
+    /* 6. АУДИО И СИНТЕЗАТОР */
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type, duration) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    const notes = [220, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440];
+    function startBGM() {
+      if (musicInterval) clearInterval(musicInterval);
+      musicInterval = setInterval(() => {
+        if (!isMusicPlaying) return;
+        const note = notes[Math.floor(Math.random() * notes.length)];
+        playTone(note, 'triangle', 0.25);
+      }, 300);
+    }
+
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+    musicToggleBtn.addEventListener('click', () => {
+      initAudio();
+      isMusicPlaying = !isMusicPlaying;
+      if (isMusicPlaying) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        musicToggleBtn.textContent = '🔊 МУЗЫКА: ВКЛ';
+        startBGM();
+      } else {
+        musicToggleBtn.textContent = '🔇 МУЗЫКА: ВЫКЛ';
+        if (musicInterval) clearInterval(musicInterval);
+      }
+    });
+
+    /* 7. ОТКРЫТИЕ РИКРОЛЛА И ВТОРОЙ ССЫЛКИ СРАЗУ */
+    const downloadBtn = document.getElementById('downloadBtn');
+    const dlCountEl = document.getElementById('dlCount');
+    let downloads = 14280;
+
+    const secondDownloadUrl = "https://ru.wikipedia.org/wiki/Фаллос"; 
+
+    downloadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      // Открываем Рикролл в новой вкладке
+      window.open(downloadBtn.href, '_blank');
+
+      // Одновременно открываем вторую ссылку
+      if (secondDownloadUrl && secondDownloadUrl.trim() !== "") {
+        window.open(secondDownloadUrl, '_blank');
+      }
+
+      // Увеличиваем счетчик скачиваний
+      downloads++;
+      dlCountEl.textContent = downloads.toLocaleString();
+    });
+
+    /* 8. АНИМЕ ДЕВОЧКА */
+    const animeGirl = document.getElementById('animeGirl');
+    const speechBubble = document.getElementById('speechBubble');
+    const phrases = [
+      "Привет, милашка! ♡",
+      "Ты готов к GOOD GAME 2?",
+      "Удачи в казино!",
+      "Ждем новую ссылку для скачивания!",
+      "PGT Studio лучшие!"
+    ];
+
+    animeGirl.addEventListener('click', () => {
+      const text = phrases[Math.floor(Math.random() * phrases.length)];
+      speechBubble.textContent = text;
+      speechBubble.style.display = 'block';
+      setTimeout(() => { speechBubble.style.display = 'none'; }, 2500);
+    });
+
+    /* 9. МОДАЛКИ */
+    const modals = {
+      flappy: document.getElementById('flappyModal'),
+      wheel: document.getElementById('wheelModal'),
+      dice: document.getElementById('diceModal')
+    };
+
+    document.getElementById('openFlappy').addEventListener('click', () => {
+      modals.flappy.classList.add('open');
+      startFlappyGame();
+    });
+    document.getElementById('openWheel').addEventListener('click', () => modals.wheel.classList.add('open'));
+    document.getElementById('openDice').addEventListener('click', () => modals.dice.classList.add('open'));
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.target.closest('.modal-overlay').classList.remove('open');
+        if (flappyLoop) cancelAnimationFrame(flappyLoop);
+      });
+    });
+
+    /* 10. МИНИ-ИГРА: FLAPPY BIRD */
+    const fCanvas = document.getElementById('flappyCanvas');
+    const fCtx = fCanvas.getContext('2d');
+    let flappyLoop = null;
+
+    let bird = { x: 50, y: 150, vy: 0, gravity: 0.25, jump: -5.5, radius: 10 };
+    let pipes = [];
+    let fScore = 0;
+    let fGameOver = false;
+
+    function startFlappyGame() {
+      bird.y = 150;
+      bird.vy = 0;
+      pipes = [];
+      fScore = 0;
+      fGameOver = false;
+      if (flappyLoop) cancelAnimationFrame(flappyLoop);
+      updateFlappy();
+    }
+
+    function flap() {
+      playTone(600, 'square', 0.05);
+      if (fGameOver) {
+        startFlappyGame();
+      } else {
+        bird.vy = bird.jump;
+      }
+    }
+
+    fCanvas.addEventListener('click', flap);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && modals.flappy.classList.contains('open')) {
+        e.preventDefault();
+        flap();
+      }
+    });
+
+    let pipeFrame = 0;
+    function updateFlappy() {
+      pipeFrame++;
+      if (pipeFrame % 90 === 0 && !fGameOver) {
+        let gap = 90;
+        let topH = Math.floor(Math.random() * (fCanvas.height - gap - 60)) + 30;
+        pipes.push({ x: fCanvas.width, top: topH, bottom: topH + gap, passed: false });
+      }
+
+      bird.vy += bird.gravity;
+      bird.y += bird.vy;
+
+      if (bird.y + bird.radius > fCanvas.height || bird.y - bird.radius < 0) {
+        fGameOver = true;
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        let p = pipes[i];
+        if (!fGameOver) p.x -= 2;
+
+        if (bird.x + bird.radius > p.x && bird.x - bird.radius < p.x + 40) {
+          if (bird.y - bird.radius < p.top || bird.y + bird.radius > p.bottom) {
+            fGameOver = true;
+          }
+        }
+
+        if (p.x + 40 < bird.x && !p.passed) {
+          p.passed = true;
+          fScore++;
+        }
+
+        if (p.x < -40) pipes.splice(i, 1);
+      }
+
+      fCtx.fillStyle = '#70c5ce';
+      fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
+
+      fCtx.fillStyle = '#73bf2e';
+      fCtx.strokeStyle = '#000';
+      fCtx.lineWidth = 3;
+      pipes.forEach(p => {
+        fCtx.fillRect(p.x, 0, 40, p.top);
+        fCtx.strokeRect(p.x, 0, 40, p.top);
+
+        fCtx.fillRect(p.x, p.bottom, 40, fCanvas.height - p.bottom);
+        fCtx.strokeRect(p.x, p.bottom, 40, fCanvas.height - p.bottom);
+      });
+
+      fCtx.fillStyle = '#ffca6b';
+      fCtx.beginPath();
+      fCtx.arc(bird.x, bird.y, bird.radius, 0, Math.PI * 2);
+      fCtx.fill();
+      fCtx.stroke();
+
+      fCtx.fillStyle = '#fff';
+      fCtx.font = '16px "Press Start 2P"';
+      fCtx.fillText('SCORE: ' + fScore, 10, 30);
+
+      if (fGameOver) {
+        fCtx.fillStyle = 'rgba(0,0,0,0.6)';
+        fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
+        fCtx.fillStyle = '#ff6fae';
+        fCtx.font = '14px "Press Start 2P"';
+        fCtx.fillText('GAME OVER', 80, 180);
+        fCtx.fillStyle = '#fff';
+        fCtx.font = '9px "Press Start 2P"';
+        fCtx.fillText('КЛИКНИ ДЛЯ СТАРТА', 65, 210);
+      }
+
+      flappyLoop = requestAnimationFrame(updateFlappy);
+    }
+
+    /* 11. КОЛЕСО ФОРТУНЫ */
+    const wCanvas = document.getElementById('wheelCanvas');
+    const wCtx = wCanvas.getContext('2d');
+    const prizes = ['100 COINS', 'JACKPOT!', 'TRY AGAIN', '500 XP', 'LOSE', 'BONUS!'];
+    const colors = ['#8b5cf6', '#ff6fae', '#ffca6b', '#5b21b6', '#e52521', '#241542'];
+
+    function drawWheel() {
+      const numSegments = prizes.length;
+      const anglePerSeg = (Math.PI * 2) / numSegments;
+      for (let i = 0; i < numSegments; i++) {
+        wCtx.beginPath();
+        wCtx.moveTo(120, 120);
+        wCtx.arc(120, 120, 120, i * anglePerSeg, (i + 1) * anglePerSeg);
+        wCtx.fillStyle = colors[i];
+        wCtx.fill();
+        wCtx.stroke();
+
+        wCtx.save();
+        wCtx.translate(120, 120);
+        wCtx.rotate(i * anglePerSeg + anglePerSeg / 2);
+        wCtx.fillStyle = '#fff';
+        wCtx.font = '10px "Press Start 2P"';
+        wCtx.fillText(prizes[i], 30, 4);
+        wCtx.restore();
+      }
+    }
+    drawWheel();
+
+    let currentRotation = 0;
+    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+      const spinAngle = 1440 + Math.floor(Math.random() * 360);
+      currentRotation += spinAngle;
+      wCanvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        const actualDeg = currentRotation % 360;
+        const segIndex = Math.floor((360 - (actualDeg % 360)) / (360 / prizes.length)) % prizes.length;
+        document.getElementById('wheelResult').textContent = 'ВЫИГРЫШ: ' + prizes[segIndex];
+      }, 4000);
+    });
+
+    /* 12. БРОСОК КОСТЕЙ */
+    const diceIcons = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    document.getElementById('rollDiceBtn').addEventListener('click', () => {
+      const diceBox = document.getElementById('diceBox');
+      const diceResult = document.getElementById('diceResult');
+      let rolls = 0;
+      const interval = setInterval(() => {
+        const rand = Math.floor(Math.random() * 6);
+        diceBox.textContent = diceIcons[rand];
+        rolls++;
+        if (rolls > 10) {
+          clearInterval(interval);
+          const finalRoll = Math.floor(Math.random() * 6) + 1;
+          diceBox.textContent = diceIcons[finalRoll - 1];
+          diceResult.textContent = 'ВЫПАЛО ОЧКОВ: ' + finalRoll;
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>
